@@ -1,0 +1,7 @@
+
+*.rar
+**/batting-pose-dataset/
+node_modules/
+.venv/
+__pycache__/
+
