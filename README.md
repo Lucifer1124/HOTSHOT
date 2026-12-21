@@ -401,7 +401,7 @@ The diagrams below are embedded directly in this README using Markdown image syn
 
 ### Sequence Diagram
 
-![Sequence Diagram](docs/images/Sequence-diagram-1.png)
+![Sequence Diagram](docs/images/Sequence-diageram-1.png)
 ![Sequence Diagram](docs/images/Sequence-diagram-2.png)
 ![Sequence Diagram](docs/images/Sequence-diagram-3.png)
 
