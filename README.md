@@ -4,7 +4,7 @@ An AI-powered cricket platform that analyses player-recorded net-practice videos
 
 The system is designed around a **React + TypeScript frontend**, **Spring Boot distributed microservices**, and **Python-based AI services**.
 
-> **Project status:** Under development. Features, services, model choices, setup commands, and deployment details in this README should be kept aligned with the code currently present in the repository. Do not treat proposed or planned components as completed implementation.
+> **Project status:** Under development. Features, services, model choices, and setup commands in this README should be kept aligned with the code currently present in the repository. Do not treat proposed or planned components as completed implementation.
 
 ---
 
@@ -15,6 +15,7 @@ The system is designed around a **React + TypeScript frontend**, **Spring Boot d
 - [Core Workflow](#core-workflow)
 - [Development Recommendation Ecosystem](#development-recommendation-ecosystem)
 - [System Architecture](#system-architecture)
+- [Hosting and Deployment Status](#hosting-and-deployment-status)
 - [Technology Stack](#technology-stack)
 - [Main Functional Modules](#main-functional-modules)
 - [Repository Structure](#repository-structure)
@@ -208,7 +209,7 @@ flowchart TB
     BACKEND -.->|Cache-aside reads / invalidation| REDIS
 ```
 
-*Figure: Logical target architecture. The Gemini report adapter is an integration component in the assessment workflow; it does not need to be deployed as a third standalone AI model service. Keep the diagram aligned with the actual implementation as services are built.*
+*Figure: Logical target architecture. The Gemini report adapter is an integration component in the assessment workflow; it does not need to be a third standalone AI model service. Keep the diagram aligned with the actual implementation as services are built.*
 
 ### Video and AI dependency flow
 
@@ -308,6 +309,10 @@ Use `EXPLAIN (ANALYZE, BUFFERS)` and query monitoring to verify that an index im
 
 A fallback must preserve provenance and status. Every assessment should make clear whether it used the full AI pipeline, a deterministic fallback, or manual coach input.
 
+## Hosting and Deployment Status
+
+There is **no deployment plan at the current stage**. Hosting the backend services, databases, private video storage, compute-intensive video processing, and external LLM API usage would introduce ongoing costs that are not justified by the current project budget. Development and validation are therefore focused on a local setup for now. No cloud provider, production hosting platform, or deployment date has been selected.
+
 ## Technology Stack
 
 | Layer | Technology |
@@ -327,7 +332,6 @@ A fallback must preserve provenance and status. Every assessment should make cle
 | Detection, tracking and pose | Selected detector, tracker, and pose-estimation models; record exact versions in experiment documentation |
 | Database | PostgreSQL with query-driven indexes and service-owned persistence boundaries |
 | Media storage | Private object storage for videos and large evidence artefacts |
-| Deployment | Docker / Docker Compose; cloud services according to deployment configuration |
 
 > This table describes the target architecture. Keep only tools that are actually used in the current codebase, and document exact versions, model names, checkpoints, and configuration values in the relevant service README. Gemini is an external API dependency, not a locally hosted AI model.
 
@@ -370,57 +374,43 @@ project-root/
 │   ├── video-intelligence/    # Numeric/categorical feature extraction
 │   └── technique-assessment/  # Consumes Gemini report + feature data
 ├── docs/
-│   ├── diagrams/
+│   ├── images/                # Diagrams embedded in this README
 │   ├── research/
 │   └── API/
-├── deployment/               # Docker and deployment configuration
 ├── .env.example
 └── README.md
 ```
 
 ## Diagrams and Documentation
 
-Keep diagrams in a dedicated folder so that they remain organised and can be reused in reports and presentations.
+The diagrams below are embedded directly in this README using Markdown image syntax. Their image files are stored in `docs/images/` in the repository, so GitHub renders them inline rather than showing links to separate files.
 
-### Recommended diagram files
+### High-Level Design (HLD)
 
-```text
-docs/
-└── diagrams/
-    ├── system-architecture.png
-    ├── use-case-diagram.png
-    ├── class-diagram-page-1.png
-    ├── class-diagram-page-2.png
-    ├── sequence-diagram-1.png
-    ├── sequence-diagram-2.png
-    ├── sequence-diagram-3.png
-    ├── activity-diagram-page-1.png
-    └── activity-diagram-page-2.png
-```
+![Updated High-Level Design](docs/images/Architecture-Diagram.png)
 
-Export diagrams from the diagramming tool as PNG or SVG and place the exported files in `docs/diagrams/`. Then embed them in this README using relative paths:
+### Context Diagram
 
-```markdown
-## System Architecture
-![System Architecture](docs/diagrams/system-architecture.png)
+![Use-Case Diagram](docs/images/Usecase-diagram.png)
 
-## Class Diagram
-![Class Diagram - Page 1](docs/diagrams/class-diagram-page-1.png)
-![Class Diagram - Page 2](docs/diagrams/class-diagram-page-2.png)
+### Class Diagram
 
-## Sequence Diagrams
-![Sequence Diagram - Video Assessment](docs/diagrams/sequence-diagram-1.png)
-![Sequence Diagram - Coach Review](docs/diagrams/sequence-diagram-2.png)
-![Sequence Diagram - Recommendations](docs/diagrams/sequence-diagram-3.png)
+![Class Diagram](docs/images/Class-diagram-1.png)
+![Class Diagram](docs/images/Class-diagram-2.png)
 
-## Activity Diagrams
-![Activity Diagram - Assessment Workflow](docs/diagrams/activity-diagram-page-1.png)
-![Activity Diagram - Development Workflow](docs/diagrams/activity-diagram-page-2.png)
-```
 
-GitHub also renders Mermaid diagrams directly from Markdown code blocks, as shown in the architecture section above. For detailed UML diagrams, exported PNG/SVG images are usually easier to lay out and inspect. You can also commit the original editable `.drawio`, `.puml`, or `.pptx` source files alongside the exported images.
+### Sequence Diagram
 
-**Important:** The image path is relative to the repository root. File names and folder names are case-sensitive on GitHub. Commit the image files as well as the README; adding only the Markdown reference will display a broken image.
+![Sequence Diagram](docs/images/Sequence-diagram-1.png)
+![Sequence Diagram](docs/images/Sequence-diagram-2.png)
+![Sequence Diagram](docs/images/Sequence-diagram-3.png)
+
+### Activity Diagram
+
+![Activity Diagram](docs/images/Activity-diagram-1.png)
+![Activity Diagram](docs/images/Activity-diagram-2.png)
+
+**Adding or replacing a diagram:** place the image in `docs/images/`, then update the relative path in the relevant Markdown image line. The folder and filename are case-sensitive on GitHub. Keep the image file committed alongside `README.md`; a Markdown reference alone does not upload the image.
 
 ## Getting Started
 
@@ -434,7 +424,6 @@ The exact commands depend on the repository's folder names and service entry poi
 - Python 3.x and pip
 - PostgreSQL
 - Redis, only if required by the configured services
-- Docker and Docker Compose, if using containerised local development
 
 ### 1. Clone the repository
 
@@ -453,13 +442,9 @@ cp .env.example .env
 
 Set the required database connection, authentication secret, storage configuration, AI-service endpoints, and other service-specific values. Never commit real secrets or credentials.
 
-### 3. Start infrastructure
+### 3. Start local dependencies
 
-Start PostgreSQL, Redis, object storage emulation, or other dependencies using the repository's Docker Compose configuration, if one is provided:
-
-```bash
-docker compose up -d
-```
+Start PostgreSQL and Redis using your local installations, if they are required by the services you are running. Configure any object-storage dependency using the local development settings supported by the project. This README does not prescribe a cloud or hosted environment.
 
 ### 4. Start backend services
 
@@ -581,7 +566,6 @@ The following roadmap is a high-level guide. Update the checkboxes as implementa
 - [ ] Implement de-identified aggregation and privacy suppression for stakeholder insights.
 - [ ] Complete coach and stakeholder evaluation.
 - [ ] Run player-, session-, and camera-view-aware experiments and document results.
-- [ ] Complete deployment, monitoring, security, and documentation.
 
 ## Contributing
 
